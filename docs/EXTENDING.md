@@ -282,6 +282,41 @@ asks again. OAuth tokens are bound to the resolved server identity, so
 changing a server target can require `qg mcp oauth login <server>` again.
 OAuth server names ending in `.<32 hex chars>` are reserved for token storage.
 
+### Per-run servers for `qg exec`
+
+A host that drives `qg exec` (an IDE, a chat frontend) can attach MCP servers
+to one run without touching the user's config:
+
+```bash
+qg exec --mcp-config '{"mcpServers":{"ui":{"type":"http","url":"http://127.0.0.1:7801/mcp","headers":{"Authorization":"Bearer ${UI_TOKEN}"}}}}' "..."
+qg exec --mcp-config ./run-mcp.json "..."          # same JSON in a file
+QG_MCP_SERVERS=./run-mcp.json qg exec "..."         # or inline JSON
+```
+
+- The value is inline JSON (it starts with `{`) or a path to a JSON file. The
+  only accepted top-level key is `mcpServers`; each entry has the same fields
+  as a server in `config.json` (`type`, `url`, `headers`, `command`, `args`,
+  `env`, `timeout`, `enabled_tools`, `disabled_tools`, ...).
+- `--mcp-config` repeats, and `QG_MCP_SERVERS` adds one more source. All are
+  added to the configured servers (defaults, user, trusted project).
+- They live only in that process: nothing is written to `config.json`, the
+  MCP permission store or anywhere else.
+- A name that already exists in the resolved config, or repeats across
+  sources, is refused before anything connects, so a per-run entry can never
+  inherit another server's headers, env or OAuth while pointing elsewhere.
+- Header and URL values expand `${VAR}` from the qg process environment at
+  connection time, so the secret stays out of argv and out of the file, and is
+  redacted from errors like any configured server.
+- Permissions are those of any configured server: an MCP tool needs approval,
+  so it is offered in `ask`/`member`/`unsafe` modes (or `--auto high`) and
+  hidden in `auto` at low autonomy. A per-run server cannot be approved
+  persistently, because approving would write to disk.
+- `--plan` does not start MCP servers, configured or per-run.
+
+ACP note: `qg acp` accepts the `mcpServers` field of `session/new` and
+`session/load` for spec compliance but ignores it; QG's own configuration is
+authoritative there. Use `qg exec --mcp-config` for per-run servers.
+
 Timeouts: each tool call is bounded by the per-server `timeout` in
 `config.json` (milliseconds) when set, else `MCP_TOOL_TIMEOUT` (milliseconds,
 default 60000). When a call exceeds its budget, the turn continues with a

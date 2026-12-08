@@ -116,6 +116,19 @@ func parseExecArgs(args []string) (execOptions, bool, error) {
 				return options, false, err
 			}
 			options.imagePaths = append(options.imagePaths, value)
+		case arg == "--mcp-config":
+			value, next, err := nextFlagValue(args, index, arg)
+			if err != nil {
+				return options, false, err
+			}
+			options.mcpConfigs = append(options.mcpConfigs, value)
+			index = next
+		case strings.HasPrefix(arg, "--mcp-config="):
+			value, err := requiredInlineFlagValue(arg, "--mcp-config")
+			if err != nil {
+				return options, false, err
+			}
+			options.mcpConfigs = append(options.mcpConfigs, value)
 		case arg == "--add-dir":
 			value, next, err := nextFlagValue(args, index, arg)
 			if err != nil {

@@ -2009,6 +2009,10 @@ Opções:
       --disabled-tools <tools>       Oculta estas ferramentas, por vírgula
                                      ou espaço
       --list-tools                   Lista ferramentas visíveis ao modelo e sai
+      --mcp-config <json|arquivo>    Soma servidores MCP só nesta execução
+                                     ({"mcpServers": {...}}; repetível). Nada
+                                     é gravado. Cabeçalhos aceitam ${VAR}.
+                                     Também lê QG_MCP_SERVERS
       --profile <profile>            Aceita seleção legada de perfil de modelo
   -r, --reasoning-effort <effort>    Aceita nível legado de raciocínio
   -C, --cwd <path>                   Define a pasta de trabalho

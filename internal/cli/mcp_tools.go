@@ -37,16 +37,22 @@ func registerMCPToolsForWorkspace(ctx context.Context, workspaceRoot string, reg
 	if len(runners) > 0 {
 		options.Execution = runners[0]
 	}
-	return registerMCPToolsForWorkspaceWithOptions(ctx, workspaceRoot, registry, deps, autonomy, trustRoot, options)
+	return registerMCPToolsForWorkspaceWithOptions(ctx, workspaceRoot, registry, deps, autonomy, trustRoot, options, nil)
 }
 
-func registerMCPToolsForWorkspaceWithOptions(ctx context.Context, workspaceRoot string, registry *tools.Registry, deps appDeps, autonomy mcp.PermissionAutonomy, trustRoot string, options mcp.RegisterOptions) (mcpToolRuntime, trustSkip, error) {
+// runServers are the per-run servers of qg exec (--mcp-config, QG_MCP_SERVERS):
+// added on top of the resolved config for this process only. Nil elsewhere.
+func registerMCPToolsForWorkspaceWithOptions(ctx context.Context, workspaceRoot string, registry *tools.Registry, deps appDeps, autonomy mcp.PermissionAutonomy, trustRoot string, options mcp.RegisterOptions, runServers map[string]config.MCPServerConfig) (mcpToolRuntime, trustSkip, error) {
 	excludeProject, trustCheckErrored := resolveTrust(trustRoot)
 	skip := trustSkip{
 		excludedProjectConfig: excludeProject && projectMCPConfigExists(workspaceRoot),
 		trustCheckErrored:     trustCheckErrored,
 	}
 	cfg, err := deps.resolveMCPConfig(workspaceRoot, excludeProject)
+	if err != nil {
+		return nil, skip, err
+	}
+	cfg, err = withExecMCPServers(cfg, runServers)
 	if err != nil {
 		return nil, skip, err
 	}
