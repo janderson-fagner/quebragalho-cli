@@ -26,7 +26,7 @@ var completionRoot = completionNode{
 			"-h", "--help", "-f", "--file", "--image", "--add-dir", "--mode", "-m", "--model",
 			"--use-spec", "--spec-model", "--spec-reasoning-effort", "--plan", "--permission-mode",
 			"--max-turns",
-			"--auto", "--enabled-tools", "--disabled-tools", "--list-tools", "--profile", "-r",
+			"--auto", "--enabled-tools", "--disabled-tools", "--list-tools", "--mcp-config", "--profile", "-r",
 			"--reasoning-effort", "-C", "--cwd", "-w", "--worktree", "--worktree-dir", "-i",
 			"--input-format", "-o", "--output-format", "--prompt", "--resume", "--fork",
 			"--calling-session-id", "--calling-tool-use-id", "--tag", "--depth", "--session-title",

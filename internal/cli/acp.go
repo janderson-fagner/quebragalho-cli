@@ -100,7 +100,7 @@ func buildACPWorkspace(ctx context.Context, workspaceRoot string, resolved confi
 		// keeps them inside the exact sandbox / lifecycle path used by qg exec.
 		runtime, trustSkip, err := registerMCPToolsForWorkspaceWithOptions(
 			ctx, workspaceRoot, registry, deps, mcp.AutonomyLow, workspaceRoot,
-			mcp.RegisterOptions{Execution: execution.NewRunner(engine), AdvertiseInAuto: true},
+			mcp.RegisterOptions{Execution: execution.NewRunner(engine), AdvertiseInAuto: true}, nil,
 		)
 		if err != nil {
 			// RegisterTools may have connected an earlier server before reporting a
